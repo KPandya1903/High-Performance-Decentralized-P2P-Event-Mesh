@@ -1,0 +1,46 @@
+name: Java CI with Maven
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        java-version: [17, 21]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK ${{ matrix.java-version }}
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ matrix.java-version }}
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Build with Maven
+      run: mvn clean compile
+
+    - name: Run tests
+      run: mvn test
+
+    - name: Package
+      run: mvn package -DskipTests
+
+    - name: Verify JAR was created
+      run: ls -lh target/*.jar
+
+    - name: Upload artifact
+      if: matrix.java-version == '17'
+      uses: actions/upload-artifact@v4
+      with:
+        name: p2p-event-mesh-jar
+        path: target/p2p-event-mesh-*.jar
+        retention-days: 7

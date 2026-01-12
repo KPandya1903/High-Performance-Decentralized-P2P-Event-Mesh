@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.eventmesh.grpc";
+option java_outer_classname = "DHTProto";
+
+package dht;
+
+// DHT Service Definition
+service DHTService {
+  // Find the successor node responsible for a given key
+  rpc findSuccessor(FindSuccessorRequest) returns (NodeInfo);
+
+  // Get all bindings (key-value pairs) stored on this node
+  rpc getBindings(GetBindingsRequest) returns (BindingList);
+
+  // Add a new key-value binding to the DHT
+  rpc addBinding(AddBindingRequest) returns (AddBindingResponse);
+
+  // Notify a node of a potential predecessor (Chord stabilization)
+  rpc notify(NodeInfo) returns (NotifyResponse);
+
+  // Get the predecessor of this node
+  rpc getPredecessor(GetPredecessorRequest) returns (NodeInfo);
+
+  // Get the finger table entries for debugging/monitoring
+  rpc getFingerTable(GetFingerTableRequest) returns (FingerTableResponse);
+
+  // Event mesh: Listen for events on a specific key (server-side streaming)
+  rpc listenOn(Subscription) returns (stream Event);
+
+  // Ping to check if a node is alive
+  rpc ping(PingRequest) returns (PingResponse);
+}
+
+// Node information
+message NodeInfo {
+  string id = 1;           // SHA-1 hash identifier
+  string address = 2;      // IP:port
+  bool exists = 3;         // Used to indicate if a node exists (for predecessor queries)
+}
+
+// Find successor request
+message FindSuccessorRequest {
+  string key = 1;          // The key to find the successor for
+}
+
+// Get bindings request
+message GetBindingsRequest {
+  // Empty - returns all bindings on this node
+}
+
+// Binding (key-value pair)
+message Binding {
+  string key = 1;
+  string value = 2;
+  int64 timestamp = 3;     // When the binding was created
+}
+
+// List of bindings
+message BindingList {
+  repeated Binding bindings = 1;
+}
+
+// Add binding request
+message AddBindingRequest {
+  string key = 1;
+  string value = 2;
+}
+
+// Add binding response
+message AddBindingResponse {
+  bool success = 1;
+  string message = 2;
+  NodeInfo responsible_node = 3;  // The node that stored the binding
+}
+
+// Notify response
+message NotifyResponse {
+  bool acknowledged = 1;
+}
+
+// Get predecessor request
+message GetPredecessorRequest {
+  // Empty
+}
+
+// Get finger table request
+message GetFingerTableRequest {
+  // Empty
+}
+
+// Finger table entry
+message FingerEntry {
+  int32 start = 1;         // Start of the interval
+  string interval = 2;     // String representation of interval
+  NodeInfo successor = 3;  // Successor node for this interval
+}
+
+// Finger table response
+message FingerTableResponse {
+  repeated FingerEntry entries = 1;
+}
+
+// Subscription for event listening
+message Subscription {
+  string key = 1;          // The key to listen on
+  string subscriber_id = 2; // Unique identifier for the subscriber
+}
+
+// Event notification (push-based)
+message Event {
+  string key = 1;
+  int64 timestamp = 2;
+
+  oneof event_type {
+    NewBinding new_binding = 3;
+    MovedBinding moved_binding = 4;
+    DeletedBinding deleted_binding = 5;
+  }
+}
+
+// New binding event
+message NewBinding {
+  string value = 1;
+  NodeInfo responsible_node = 2;
+}
+
+// Moved binding event (key migrated to different node)
+message MovedBinding {
+  NodeInfo new_responsible_node = 1;
+  string reason = 2;
+}
+
+// Deleted binding event
+message DeletedBinding {
+  string reason = 1;
+}
+
+// Ping request
+message PingRequest {
+  // Empty
+}
+
+// Ping response
+message PingResponse {
+  bool alive = 1;
+  NodeInfo node_info = 2;
+}
