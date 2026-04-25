@@ -96,8 +96,8 @@ For detailed architecture documentation, see [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ```bash
 # Clone the repository
-git clone https://github.com/KPandya1903/High-Performance-Decentralized-P2P-Event-Mesh.git
-cd High-Performance-Decentralized-P2P-Event-Mesh
+git clone https://github.com/KPandya1903/NexusMesh.git
+cd NexusMesh
 
 # Compile and package
 mvn clean package
@@ -269,10 +269,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Author
 
-**Enzo** - Distributed Systems Engineer
+**Kunj Pandya** - Distributed Systems Engineer
 
 - GitHub: [@KPandya1903](https://github.com/KPandya1903)
-- Project Link: [High-Performance-Decentralized-P2P-Event-Mesh](https://github.com/KPandya1903/High-Performance-Decentralized-P2P-Event-Mesh)
+- Project Link: [NexusMesh](https://github.com/KPandya1903/NexusMesh)
 
 ## Acknowledgments
 
